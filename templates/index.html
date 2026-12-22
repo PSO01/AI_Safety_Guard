@@ -1,0 +1,297 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Safety Guard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+<div class="container">
+
+
+<header class="page-header">
+    <div>
+        <p class="eyebrow">WORKPLACE SAFETY MONITORING</p>
+        <h1>AI SAFETY GUARD</h1>
+        <p class="description">
+            건설 현장 작업자 보호구 착용 모니터링 시스템
+        </p>
+    </div>
+</header>
+
+
+    <!-- 업로드 및 분석 -->
+    <section class="panel control-panel">
+        <h2>동영상 분석</h2>
+
+
+
+<div class="control-item">
+    <label>분석할 동영상</label>
+
+    <!-- 화면에서 완전히 숨기는 파일 선택 input -->
+    <input
+        type="file"
+        id="video"
+        accept=".mp4,.avi,.mov,.mkv"
+        style="display: none;"
+    >
+
+    <!-- 이 버튼만 화면에 표시 -->
+    <button id="uploadBtn" class="btn btn-secondary">
+        📁 동영상 업로드
+    </button>
+
+    <p id="uploadMessage" class="message">
+        동영상 파일을 선택해 주세요.
+    </p>
+</div>
+
+
+
+            <div class="control-item">
+                <label>AI 안전 분석 실행</label>
+                <p class="help-text">
+                    동영상 업로드 후 분석을 시작할 수 있습니다.
+                </p>
+                <button id="analyzeBtn" class="btn btn-primary" disabled>
+                    분석 시작
+                </button>
+                <p id="analysisMessage" class="message"></p>
+            </div>
+
+    </section>
+    <!-- 실시간 웹캠 분석 -->
+    <section class="panel webcam-section">
+        <div class="panel-heading">
+            <div>
+                <h2>실시간 웹캠 안전 분석</h2>
+                <p>카메라 영상을 받아 작업자와 보호구 착용 상태를 분석합니다.</p>
+            </div>
+            <span id="webcamStatus" class="webcam-status">연결 대기</span>
+        </div>
+        <video id="webcamSource" autoplay playsinline muted hidden></video>
+        <div class="webcam-screen">
+            <img id="webcamResult" alt="실시간 AI 분석 결과" hidden>
+            <div id="webcamPlaceholder" class="webcam-placeholder">웹캠 분석 시작 버튼을 누르면 영상이 표시됩니다.</div>
+        </div>
+        <div class="webcam-stats">
+            <div><span>탐지 작업자</span><strong id="liveWorkerCount">0</strong></div>
+            <div><span>정상</span><strong id="liveNormalCount">0</strong></div>
+            <div><span>주의</span><strong id="liveWarningCount">0</strong></div>
+            <div><span>위험</span><strong id="liveDangerCount">0</strong></div>
+            <div><span>불확실</span><strong id="liveUncertainCount">0</strong></div>
+        </div>
+        <div class="webcam-controls">
+            <button id="webcamStartBtn" class="btn btn-primary">웹캠 분석 시작</button>
+            <button id="webcamStopBtn" class="btn btn-light" disabled>분석 종료</button>
+        </div>
+        <p id="webcamMessage" class="message" aria-live="polite"></p>
+        <canvas id="webcamCanvas" hidden></canvas>
+    </section>
+
+    <!-- 위험 감지 팝업 -->
+    <div id="dangerAlertModal" class="danger-modal" hidden
+         role="dialog" aria-modal="true" aria-labelledby="dangerAlertTitle">
+        <div class="danger-modal-backdrop"></div>
+        <div class="danger-modal-panel">
+            <div class="danger-modal-heading">
+                <span class="danger-alert-icon" aria-hidden="true">!</span>
+                <span class="danger-alert-label">SAFETY ALERT</span>
+                <span class="danger-alert-level">DANGER</span>
+            </div>
+            <h2 id="dangerAlertTitle">위험 작업자 감지!</h2>
+            <p class="danger-alert-description">
+                보호구 미착용 상태가 연속으로 확인되었습니다. 현장을 확인해 주세요.
+            </p>
+            <div id="dangerWorkerList" class="danger-worker-list"></div>
+            <button type="button" id="dangerAlertConfirm" class="danger-alert-confirm">
+                확인
+            </button>
+        </div>
+    </div>
+
+    <!-- 분석 결과 -->
+    <section id="resultSection" hidden>
+
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">ANALYSIS OVERVIEW</p>
+                <h2>분석 결과</h2>
+            </div>
+        </div>
+
+        <!-- 통계 카드 -->
+        <div class="dashboard-cards">
+            <article class="stat-card total">
+                <span>전체 추적 ID</span>
+                <strong id="totalWorkers">0명</strong>
+                <small>분석된 작업자</small>
+            </article>
+
+            <article class="stat-card normal">
+                <span>정상</span>
+                <strong id="normalCount">0명</strong>
+                <small>안전모·조끼 착용</small>
+            </article>
+
+            <article class="stat-card warning">
+                <span>주의</span>
+                <strong id="warningCount">0명</strong>
+                <small>보호구 일부 미착용</small>
+            </article>
+
+            <article class="stat-card danger">
+                <span>위험</span>
+                <strong id="dangerCount">0명</strong>
+                <small>보호구 모두 미착용</small>
+            </article>
+
+            <article class="stat-card uncertain">
+                <span>불확실</span>
+                <strong id="uncertainCount">0명</strong>
+                <small>판정 정보 부족</small>
+            </article>
+        </div>
+
+        <!-- 그래프 -->
+        <div class="chart-grid">
+
+            <section class="panel chart-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>작업자 안전 상태</h3>
+                        <p>최종 판정 기준 작업자 분포</p>
+                    </div>
+                </div>
+
+                <div id="statusChart" class="bar-chart"></div>
+            </section>
+
+            <section class="panel chart-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>보호구 전체 착용률</h3>
+                        <p>유효하게 판정된 관측 횟수 기준</p>
+                    </div>
+                </div>
+
+                <div class="rate-chart-list">
+
+                    <div class="rate-item">
+                        <div class="rate-info">
+                            <span>안전모</span>
+                            <strong id="helmetRate">0%</strong>
+                        </div>
+                        <div class="progress-track">
+                            <div id="helmetRateBar"
+                                 class="progress-fill helmet-fill"></div>
+                        </div>
+                        <small id="helmetRateDetail">착용 0 / 전체 0</small>
+                    </div>
+
+                    <div class="rate-item">
+                        <div class="rate-info">
+                            <span>안전조끼</span>
+                            <strong id="vestRate">0%</strong>
+                        </div>
+                        <div class="progress-track">
+                            <div id="vestRateBar"
+                                 class="progress-fill vest-fill"></div>
+                        </div>
+                        <small id="vestRateDetail">착용 0 / 전체 0</small>
+                    </div>
+
+                </div>
+            </section>
+
+        </div>
+
+        <!-- 작업자별 현황 -->
+        <section class="panel worker-section">
+
+            <div class="panel-heading worker-heading">
+                <div>
+                    <h3>작업자별 안전 현황</h3>
+                    <p>Worker ID별 보호구 착용 상세 정보</p>
+                </div>
+
+                <span id="filteredCount" class="result-count">
+                    0명
+                </span>
+            </div>
+
+            <!-- 검색 및 필터 -->
+            <div class="filter-toolbar">
+
+                <input
+                    type="text"
+                    id="workerSearch"
+                    placeholder="Worker ID 검색"
+                    aria-label="Worker ID 검색"
+                >
+
+                <select id="statusFilter" aria-label="안전 상태 필터">
+                    <option value="ALL">전체 작업자</option>
+                    <option value="NORMAL">정상</option>
+                    <option value="WARNING">주의</option>
+                    <option value="DANGER">위험</option>
+                    <option value="UNCERTAIN">불확실</option>
+                </select>
+
+                <button id="resetFilter" class="btn btn-light">
+                    필터 초기화
+                </button>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="worker-table">
+                    <thead>
+                    <tr>
+                        <th>Worker ID</th>
+                        <th>안전모 상태</th>
+                        <th>착용 횟수</th>
+                        <th>미착용 횟수</th>
+                        <th>착용률</th>
+                        <th>조끼 상태</th>
+                        <th>착용 횟수</th>
+                        <th>미착용 횟수</th>
+                        <th>착용률</th>
+                        <th>최종 판정</th>
+                        <th>탐지 프레임</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="workerTableBody"></tbody>
+                </table>
+
+                <p id="emptyTableMessage" class="empty-message" hidden>
+                    조건에 맞는 작업자가 없습니다.
+                </p>
+            </div>
+        </section>
+
+        <!-- 분석 영상 -->
+        <section class="panel video-section">
+            <div class="panel-heading">
+                <div>
+                    <h3>분석 결과 동영상</h3>
+                    <p>AI 객체 탐지 및 작업자별 안전 판정 결과</p>
+                </div>
+            </div>
+
+            <video id="resultVideo" controls></video>
+        </section>
+
+    </section>
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
+
