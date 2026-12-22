@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Safety Guard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<!-- 좌측 고정 메뉴 -->
+<aside class="sidebar">
+    <a href="#home" class="logo">AI SAFETY GUARD</a>
+
+    <div class="sub-links">
+        <a href="#home">HOME</a>
+        <a href="#predict">PREDICT</a>
+    </div>
+
+    <nav>
+        <ul class="menu">
+            <li><a href="#home" class="active">프로젝트 소개</a></li>
+            <li><a href="#predict">AI 예측</a></li>
+            <li><a href="#models">모델 소개</a></li>
+            <li><a href="#criteria">판정 기준</a></li>
+            <li><a href="#performance">성능 비교</a></li>
+        </ul>
+    </nav>
+</aside>
+
+
+<main class="main">
+
+    <!-- 메인 비주얼 -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1>Your Smart<br>Safety Guard Partner</h1>
+            <p>
+                YOLO11 기반 AI가 작업자를 찾고 안전모·안전조끼 착용 여부를 판정합니다.<br>
+                사진 한 장으로 현장의 안전 상태를 바로 확인해 보세요.
+            </p>
+
+            <div class="hero-stats">
+                <div><strong>3</strong><span>AI 모델</span></div>
+                <div><strong>40 FPS</strong><span>영상 처리 속도</span></div>
+                <div><strong>0.952</strong><span>사람 탐지 mAP50</span></div>
+            </div>
+        </div>
+
+        <a href="#predict" class="scroll-down">SCROLL DOWN</a>
+
+        <a href="#predict" class="side-tab">AI Predict</a>
+    </section>
+
+
+    <!-- AI 예측 -->
+    <section id="predict" class="section">
+        <div class="section-title">
+            <h2>AI Predict</h2>
+            <p>현장 사진을 끌어다 놓으면 작업자별 보호구 착용 상태를 판정합니다.</p>
+        </div>
+
+        <div class="predict-grid">
+
+            <!-- 사진 첨부 -->
+            <div class="upload-panel">
+
+                <input type="file" id="imageInput" accept=".jpg,.jpeg,.png,.bmp,.webp" hidden>
+
+                <div id="dropZone" class="drop-zone">
+                    <img id="previewImage" alt="첨부 이미지 미리보기" hidden>
+
+                    <div id="dropGuide" class="drop-guide">
+                        <span class="drop-icon">+</span>
+                        <strong>사진을 여기에 끌어다 놓으세요</strong>
+                        <small>또는 클릭하여 선택 (JPG, PNG, BMP, WEBP)</small>
+                    </div>
+                </div>
+
+                <p id="fileName" class="file-name">선택된 파일 없음</p>
+
+                <div class="conf-control">
+                    <label for="confRange">사람 탐지 신뢰도</label>
+                    <input type="range" id="confRange" min="0.10" max="0.90" step="0.05" value="0.35">
+                    <strong id="confValue">0.35</strong>
+                </div>
+
+                <div class="button-group">
+                    <button id="predictBtn" class="btn btn-primary" disabled>
+                        <span class="arrow">›</span> 예측하기
+                    </button>
+                    <button id="resetBtn" class="btn btn-light">초기화</button>
+                </div>
+
+                <p id="predictMessage" class="message"></p>
+            </div>
+
+            <!-- 결과 이미지 -->
+            <div class="result-panel">
+                <div class="result-screen">
+                    <img id="resultImage" alt="AI 예측 결과" hidden>
+
+                    <div id="resultPlaceholder" class="result-placeholder">
+                        예측 결과가 여기에 표시됩니다.
+                    </div>
+
+                    <div id="loading" class="loading" hidden>
+                        <span class="spinner"></span>
+                        AI 분석 중...
+                    </div>
+                </div>
+
+                <div class="legend">
+                    <span><i class="dot normal"></i>정상</span>
+                    <span><i class="dot warning"></i>주의</span>
+                    <span><i class="dot danger"></i>위험</span>
+                    <span><i class="dot uncertain"></i>불확실</span>
+                    <span><i class="line helmet"></i>안전모</span>
+                    <span><i class="line vest"></i>안전조끼</span>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- 예측 결과 및 성능 -->
+        <div id="resultArea" class="result-area" hidden>
+
+            <div class="status-cards">
+                <div class="status-card total">
+                    <span>탐지 작업자</span>
+                    <strong id="totalCount">0</strong>
+                </div>
+                <div class="status-card normal">
+                    <span>정상</span>
+                    <strong id="normalCount">0</strong>
+                </div>
+                <div class="status-card warning">
+                    <span>주의</span>
+                    <strong id="warningCount">0</strong>
+                </div>
+                <div class="status-card danger">
+                    <span>위험</span>
+                    <strong id="dangerCount">0</strong>
+                </div>
+                <div class="status-card uncertain">
+                    <span>불확실</span>
+                    <strong id="uncertainCount">0</strong>
+                </div>
+            </div>
+
+            <div class="detail-grid">
+
+                <!-- 예측 성능 -->
+                <div class="detail-panel">
+                    <h3>예측 성능</h3>
+
+                    <div class="perf-summary">
+                        <div><span>전체 추론 시간</span><strong id="totalTime">0 ms</strong></div>
+                        <div><span>평균 신뢰도</span><strong id="avgConf">0</strong></div>
+                        <div><span>이미지 크기</span><strong id="imageSize">-</strong></div>
+                    </div>
+
+                    <div id="timeBars" class="bar-list"></div>
+
+                    <div class="detect-counts">
+                        <span>사람 <strong id="personDetect">0</strong></span>
+                        <span>안전모 <strong id="helmetDetect">0</strong></span>
+                        <span>안전조끼 <strong id="vestDetect">0</strong></span>
+                    </div>
+                </div>
+
+                <!-- 작업자별 결과 -->
+                <div class="detail-panel">
+                    <h3>작업자별 판정 결과</h3>
+
+                    <div class="table-wrapper">
+                        <table class="worker-table">
+                            <thead>
+                            <tr>
+                                <th>작업자</th>
+                                <th>신뢰도</th>
+                                <th>안전모</th>
+                                <th>안전조끼</th>
+                                <th>최종 판정</th>
+                            </tr>
+                            </thead>
+                            <tbody id="workerTableBody"></tbody>
+                        </table>
+
+                        <p id="emptyMessage" class="empty-message" hidden>
+                            탐지된 작업자가 없습니다.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- 모델 소개 -->
+    <section id="models" class="section section-gray-top">
+        <div class="section-title">
+            <h2>Our Models</h2>
+            <p>사람 · 안전모 · 안전조끼를 각각 담당하는 3개의 YOLO11 모델</p>
+        </div>
+
+        <div class="model-cards">
+            {% for model in models %}
+            <article class="model-card">
+                <div class="model-visual">
+                    <span>mAP50</span>
+                    <strong>{{ "%.3f"|format(model.map50) }}</strong>
+                    <small>{{ model.model }}</small>
+                </div>
+
+                <h3>{{ model.name }}</h3>
+                <p>{{ model.classes }}</p>
+
+                <ul class="model-metrics">
+                    <li><span>Precision</span><strong>{{ "%.3f"|format(model.precision) }}</strong></li>
+                    <li><span>Recall</span><strong>{{ "%.3f"|format(model.recall) }}</strong></li>
+                    <li><span>mAP50-95</span><strong>{{ "%.3f"|format(model.map5095) }}</strong></li>
+                    <li><span>추론 속도</span><strong>{{ model.speed }} ms</strong></li>
+                </ul>
+
+                <a href="#performance" class="more-btn">
+                    <span class="arrow">›</span><em>MORE VIEW</em>
+                </a>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+
+
+    <!-- 판정 기준 -->
+    <section id="criteria" class="band">
+        <div class="band-items">
+            <div class="band-item">
+                <span class="band-icon normal">✓</span>
+                <strong>정상 NORMAL</strong>
+                <small>안전모 · 조끼 모두 착용</small>
+            </div>
+            <div class="band-item">
+                <span class="band-icon warning">!</span>
+                <strong>주의 WARNING</strong>
+                <small>보호구 1개 미착용</small>
+            </div>
+            <div class="band-item">
+                <span class="band-icon danger">✕</span>
+                <strong>위험 DANGER</strong>
+                <small>보호구 모두 미착용</small>
+            </div>
+            <div class="band-item">
+                <span class="band-icon uncertain">?</span>
+                <strong>불확실 UNCERTAIN</strong>
+                <small>판정 근거 부족</small>
+            </div>
+        </div>
+
+        <p class="band-note">
+            매칭 점수 = 위치 적합도 × 0.7 + 탐지 신뢰도 × 0.3 &nbsp;|&nbsp;
+            안전모: 상단 40% 영역 · 안전조끼: 15~75% 영역
+        </p>
+    </section>
+
+
+    <!-- 성능 비교 -->
+    <section id="performance" class="section news-section">
+        <h2 class="news-title">Model<br>Performance</h2>
+
+        <div class="news-list">
+
+            <article class="news-item">
+                <span class="news-label">PERSON</span>
+                <h3>사람 탐지 모델 비교</h3>
+                <p>mAP50-95 기준 · 자체 평가셋</p>
+
+                <div class="bar-list">
+                    {% for item in person_comparison %}
+                    <div class="bar-item {% if item.model == 'YOLO11s' %}selected{% endif %}">
+                        <div class="bar-info">
+                            <span>{{ item.model }}</span>
+                            <strong>{{ "%.3f"|format(item.map5095) }}</strong>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: {{ item.map5095 * 100 }}%"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <small class="news-date">YOLO11s 채택 · Recall 0.918</small>
+            </article>
+
+            <article class="news-item">
+                <span class="news-label">CLASS</span>
+                <h3>클래스별 탐지 성능</h3>
+                <p>mAP50 기준 · test 데이터셋</p>
+
+                <div class="bar-list">
+                    {% for item in class_performance %}
+                    <div class="bar-item {% if item.map50 < 0.5 %}weak{% endif %}">
+                        <div class="bar-info">
+                            <span>{{ item.name }}</span>
+                            <strong>{{ "%.2f"|format(item.map50) }}</strong>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: {{ item.map50 * 100 }}%"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <small class="news-date">NO-Hardhat 데이터 보강 필요</small>
+            </article>
+
+            <article class="news-item">
+                <span class="news-label">SPEED</span>
+                <h3>모델별 추론 속도</h3>
+                <p>이미지 1장 기준 · RTX 3060</p>
+
+                <div class="bar-list">
+                    {% for item in person_comparison %}
+                    <div class="bar-item {% if item.model == 'YOLO11s' %}selected{% endif %}">
+                        <div class="bar-info">
+                            <span>{{ item.model }}</span>
+                            <strong>{{ item.speed }} ms</strong>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: {{ item.speed / 20 * 100 }}%"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <small class="news-date">YOLO11m 대비 2.3배 빠름</small>
+            </article>
+        </div>
+    </section>
+
+
+    <!-- 하단 배너 -->
+    <section class="cta">
+        <div class="cta-text">
+            <h2>Building a Safer<br><span>Construction Site.</span></h2>
+            <a href="#predict" class="cta-link">TRY PREDICT <span>⟶</span></a>
+        </div>
+        <div class="cta-image"></div>
+    </section>
+
+
+    <!-- 푸터 -->
+    <footer class="footer">
+        <div class="footer-top">
+            <div class="footer-info">
+                <strong class="footer-logo">AI SAFETY GUARD</strong>
+
+                <dl>
+                    <dt>PROJECT</dt><dd>건설현장 보호구 착용 실시간 감지 시스템</dd>
+                    <dt>MODEL</dt><dd>YOLO11s · YOLO11s · YOLO11n</dd>
+                    <dt>DATASET</dt><dd>Roboflow Construction Safety · Safety Vest</dd>
+                    <dt>SERVER</dt><dd>Flask · Port 8878</dd>
+                </dl>
+
+                <div class="footer-tags">
+                    <span>YOLO11</span>
+                    <span>FLASK</span>
+                </div>
+            </div>
+
+            <div class="footer-menu">
+                <div>
+                    <h4>프로젝트 소개</h4>
+                    <a href="#home">개요</a>
+                </div>
+                <div>
+                    <h4>AI 예측</h4>
+                    <a href="#predict">사진 예측</a>
+                </div>
+                <div>
+                    <h4>모델 소개</h4>
+                    <a href="#models">사람 탐지</a>
+                    <a href="#models">안전모 탐지</a>
+                    <a href="#models">안전조끼 탐지</a>
+                </div>
+                <div>
+                    <h4>성능 비교</h4>
+                    <a href="#criteria">판정 기준</a>
+                    <a href="#performance">성능 지표</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>ⓒAI Safety Guard. All rights reserved.</p>
+            <button id="topBtn" class="top-btn" aria-label="맨 위로">↑</button>
+        </div>
+    </footer>
+
+</main>
+
+<script src="{{ url_for('static', filename='js/jquery-3.7.1.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
