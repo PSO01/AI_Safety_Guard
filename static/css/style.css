@@ -1,0 +1,1121 @@
+
+/* ==================================
+   AI SAFETY GUARD - DASHBOARD
+================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f4f6fa;
+    color: #1f2937;
+    font-family: "Malgun Gothic", Arial, sans-serif;
+}
+
+.container {
+    width: min(1440px, 94%);
+    margin: 0 auto;
+    padding: 32px 0 60px;
+}
+
+.page-header {
+    margin-bottom: 28px;
+}
+
+.page-header h1 {
+    margin: 5px 0 8px;
+    font-size: 30px;
+    font-weight: 800;
+    color: #172554;
+}
+
+.eyebrow {
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.description {
+    color: #64748b;
+    font-size: 14px;
+}
+
+h2 {
+    font-size: 21px;
+    margin: 0 0 20px;
+}
+
+h3 {
+    font-size: 17px;
+    margin: 0;
+}
+
+.panel {
+    background: #ffffff;
+    border: 1px solid #e5eaf2;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+}
+
+.control-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.control-item {
+    padding: 18px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.control-item label {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.control-item input[type="file"] {
+    display: block;
+    width: 100%;
+    margin-bottom: 14px;
+}
+
+.help-text,
+.message {
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+.btn {
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.btn-primary {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: #1d4ed8;
+}
+
+.btn-secondary {
+    background: #334155;
+    color: white;
+}
+
+.btn-light {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.section-heading {
+    margin: 32px 0 18px;
+}
+
+/* 통계 카드 */
+
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.stat-card {
+    padding: 21px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    border-top: 4px solid #94a3b8;
+}
+
+.stat-card span {
+    display: block;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.stat-card strong {
+    display: block;
+    margin: 12px 0 7px;
+    font-size: 29px;
+    font-weight: 800;
+}
+
+.stat-card small {
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.stat-card.total {
+    border-top-color: #475569;
+}
+
+.stat-card.normal {
+    border-top-color: #16a34a;
+}
+
+.stat-card.normal strong {
+    color: #16a34a;
+}
+
+.stat-card.warning {
+    border-top-color: #d97706;
+}
+
+.stat-card.warning strong {
+    color: #d97706;
+}
+
+.stat-card.danger {
+    border-top-color: #dc2626;
+}
+
+.stat-card.danger strong {
+    color: #dc2626;
+}
+
+.stat-card.uncertain {
+    border-top-color: #9333ea;
+}
+
+.stat-card.uncertain strong {
+    color: #9333ea;
+}
+
+/* 그래프 */
+
+.chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.chart-panel {
+    min-height: 260px;
+    margin: 0;
+}
+
+.panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.panel-heading p {
+    margin: 7px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.bar-info,
+.rate-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+
+.bar-info span,
+.rate-info span {
+    color: #475569;
+    font-weight: 600;
+}
+
+.bar-info strong,
+.rate-info strong {
+    color: #1e293b;
+}
+
+.bar-track,
+.progress-track {
+    height: 12px;
+    width: 100%;
+    background: #e9eef5;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.bar-fill,
+.progress-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 20px;
+    transition: width 0.5s ease;
+}
+
+.rate-chart-list {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    padding-top: 12px;
+}
+
+.rate-item small {
+    display: block;
+    margin-top: 8px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.helmet-fill {
+    background: #2563eb;
+}
+
+.vest-fill {
+    background: #0d9488;
+}
+
+/* 작업자별 현황 */
+
+.worker-section {
+    margin-top: 22px;
+}
+
+.worker-heading {
+    margin-bottom: 18px;
+}
+
+.result-count {
+    background: #eff6ff;
+    color: #2563eb;
+    border-radius: 20px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.filter-toolbar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.filter-toolbar input,
+.filter-toolbar select {
+    min-height: 42px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 0 12px;
+    background: white;
+    font-size: 13px;
+}
+
+.filter-toolbar input {
+    flex: 1;
+    min-width: 150px;
+}
+
+.filter-toolbar select {
+    min-width: 160px;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow: auto;
+    max-height: 570px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+}
+
+.worker-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+}
+
+.worker-table th,
+.worker-table td {
+    padding: 14px 12px;
+    text-align: center;
+    white-space: nowrap;
+    border-bottom: 1px solid #e9eef5;
+}
+
+.worker-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 700;
+}
+
+.worker-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.worker-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.row-danger {
+    background: #fff5f5;
+}
+
+.row-warning {
+    background: #fffbeb;
+}
+
+.text-danger {
+    color: #dc2626;
+    font-weight: 800;
+}
+
+.status-badge {
+    display: inline-block;
+    min-width: 55px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.status-badge.normal {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.status-badge.warning {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.status-badge.danger {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.status-badge.uncertain {
+    background: #f3e8ff;
+    color: #7e22ce;
+}
+
+.empty-message {
+    padding: 30px;
+    color: #94a3b8;
+    text-align: center;
+    font-size: 13px;
+}
+
+/* 결과 영상 */
+
+.video-section {
+    margin-top: 22px;
+}
+
+.video-section video {
+    display: block;
+    width: 100%;
+    max-height: 650px;
+    background: #0f172a;
+    border-radius: 10px;
+    margin: 0 auto;
+}
+
+/* 반응형 */
+
+@media (max-width: 1000px) {
+    .dashboard-cards {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .chart-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    .container {
+        width: 94%;
+        padding-top: 20px;
+    }
+
+    .control-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .stat-card {
+        padding: 15px;
+    }
+
+    .stat-card strong {
+        font-size: 24px;
+    }
+
+    .filter-toolbar {
+        flex-direction: column;
+    }
+
+    .filter-toolbar input,
+    .filter-toolbar select,
+    .filter-toolbar button {
+        width: 100%;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+}
+
+
+#video {
+    display: none !important;
+}
+
+
+/* =========================================
+   AI SAFETY GUARD
+   INDUSTRIAL MONITORING THEME
+========================================= */
+
+:root {
+    --navy: #1e2936;
+    --navy-light: #344454;
+    --background: #eef1f4;
+    --surface: #ffffff;
+    --border: #dce2e8;
+    --text: #263746;
+    --muted: #718096;
+
+    --normal: #25845c;
+    --warning: #c58a26;
+    --danger: #c43d3d;
+    --uncertain: #64748b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: "Malgun Gothic", "Noto Sans KR", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.container {
+    width: min(1440px, 96%);
+    margin: 0 auto;
+    padding: 24px 0 50px;
+}
+
+/* HEADER */
+
+.page-header {
+    background: var(--navy);
+    color: #fff;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    border-radius: 4px;
+}
+
+.page-header h1 {
+    margin: 0;
+    color: #fff;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.page-header .eyebrow {
+    color: #e5a12b;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.page-header .description {
+    margin: 5px 0 0;
+    color: #c3cdd6;
+    font-size: 12px;
+}
+
+/* SECTION */
+
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: none;
+}
+
+h2 {
+    color: var(--navy);
+    font-size: 19px;
+    font-weight: 700;
+}
+
+h3 {
+    color: var(--navy);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.panel-heading {
+    margin-bottom: 18px;
+}
+
+.panel-heading p,
+.help-text {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* UPLOAD / ANALYSIS */
+
+.control-grid {
+    gap: 12px;
+}
+
+.control-item {
+    background: #f7f8fa;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 18px;
+}
+
+.control-item label {
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+#video {
+    display: none !important;
+}
+
+.btn {
+    border-radius: 4px;
+    padding: 10px 17px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background 0.15s ease;
+}
+
+.btn-primary {
+    background: var(--navy);
+    color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: var(--navy-light);
+}
+
+.btn-secondary {
+    background: #e7edf2;
+    color: var(--navy);
+    border: 1px solid #cbd5df;
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: #dce4eb;
+}
+
+.btn-light {
+    background: #edf0f3;
+    color: #475569;
+}
+
+.message {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* SUMMARY CARDS */
+
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.stat-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-top: 3px solid #64748b;
+    border-radius: 4px;
+    padding: 16px;
+    box-shadow: none;
+}
+
+.stat-card span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.stat-card strong {
+    font-size: 26px;
+    margin: 8px 0 4px;
+    color: var(--navy);
+}
+
+.stat-card small {
+    color: #8a97a5;
+    font-size: 11px;
+}
+
+.stat-card.total {
+    border-top-color: var(--navy);
+}
+
+.stat-card.normal {
+    border-top-color: var(--normal);
+}
+
+.stat-card.normal strong {
+    color: var(--normal);
+}
+
+.stat-card.warning {
+    border-top-color: var(--warning);
+}
+
+.stat-card.warning strong {
+    color: var(--warning);
+}
+
+.stat-card.danger {
+    border-top-color: var(--danger);
+}
+
+.stat-card.danger strong {
+    color: var(--danger);
+}
+
+.stat-card.uncertain {
+    border-top-color: var(--uncertain);
+}
+
+.stat-card.uncertain strong {
+    color: var(--uncertain);
+}
+
+/* CHART */
+
+.chart-grid {
+    gap: 14px;
+}
+
+.chart-panel {
+    border-radius: 5px;
+    min-height: 245px;
+}
+
+.bar-track,
+.progress-track {
+    background: #e9edf1;
+    height: 9px;
+    border-radius: 2px;
+}
+
+.bar-fill,
+.progress-fill {
+    border-radius: 2px;
+}
+
+.helmet-fill {
+    background: #344e68;
+}
+
+.vest-fill {
+    background: #25845c;
+}
+
+.bar-info,
+.rate-info {
+    font-size: 12px;
+}
+
+/* WORKER TABLE */
+
+.worker-section {
+    border-radius: 5px;
+}
+
+.filter-toolbar input,
+.filter-toolbar select {
+    border: 1px solid #cbd5df;
+    border-radius: 4px;
+    height: 39px;
+    color: var(--text);
+    font-size: 12px;
+}
+
+.table-wrapper {
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    max-height: 560px;
+}
+
+.worker-table {
+    min-width: 1050px;
+    font-size: 12px;
+    border-spacing: 0;
+}
+
+.worker-table th {
+    background: #e9edf1;
+    color: #344454;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 13px 11px;
+    border-bottom: 1px solid #cbd5df;
+}
+
+.worker-table td {
+    padding: 12px 11px;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.worker-table tbody tr:hover {
+    background: #f5f7f9;
+}
+
+.row-danger {
+    background: #fff7f6;
+}
+
+.row-warning {
+    background: #fffcf4;
+}
+
+.status-badge {
+    border-radius: 3px;
+    padding: 4px 8px;
+    font-size: 11px;
+    min-width: 48px;
+}
+
+.status-badge.normal {
+    background: #e5f1eb;
+    color: #216d4c;
+}
+
+.status-badge.warning {
+    background: #fbf0d9;
+    color: #936416;
+}
+
+.status-badge.danger {
+    background: #f8e5e3;
+    color: #a83232;
+}
+
+.status-badge.uncertain {
+    background: #edf0f3;
+    color: #526171;
+}
+
+.result-count {
+    background: #e9edf1;
+    color: #344454;
+    border-radius: 3px;
+    font-size: 11px;
+}
+
+/* VIDEO */
+
+.video-section {
+    border-radius: 5px;
+}
+
+.video-section video {
+    width: 100%;
+    max-height: 650px;
+    background: #111820;
+    border-radius: 3px;
+}
+
+/* MOBILE */
+
+@media (max-width: 1000px) {
+    .dashboard-cards {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .chart-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    .container {
+        width: 94%;
+    }
+
+    .dashboard-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .control-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-toolbar {
+        flex-direction: column;
+    }
+
+    .filter-toolbar input,
+    .filter-toolbar select,
+    .filter-toolbar button {
+        width: 100%;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+}
+
+
+
+
+/* REAL-TIME WEBCAM */
+.webcam-section .panel-heading { align-items: flex-start; }
+.webcam-status {
+    flex: 0 0 auto; padding: 5px 10px; background: #edf0f3;
+    color: #526171; border: 1px solid #d5dce3; border-radius: 3px;
+    font-size: 11px; font-weight: 700;
+}
+.webcam-screen {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 260px;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #151e27;
+    border: 1px solid #263746;
+}
+.webcam-screen img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+/* img의 display:block이 HTML hidden 속성을 덮어쓰지 않도록 명시 */
+.webcam-screen img[hidden],
+.webcam-placeholder[hidden] {
+    display: none !important;
+}
+/* 대기 안내 문구를 영상 영역 정중앙에 배치 */
+.webcam-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    color: #c3cdd6;
+    text-align: center;
+    font-size: 13px;
+    pointer-events: none;
+}
+.webcam-stats {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px; margin-top: 14px;
+}
+.webcam-stats > div {
+    display: flex; flex-direction: column; gap: 5px; padding: 12px;
+    background: #f5f7f9; border: 1px solid #dce2e8;
+}
+.webcam-stats span { color: #718096; font-size: 11px; }
+.webcam-stats strong { color: #263746; font-size: 22px; font-weight: 700; }
+.webcam-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+#webcamMessage { min-height: 18px; margin-bottom: 0; }
+@media (max-width: 650px) {
+    .webcam-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .webcam-stats > div:first-child { grid-column: 1 / -1; }
+    .webcam-screen { min-height: 200px; }
+    .webcam-controls .btn { flex: 1 1 100%; }
+}
+
+/* ================================
+   실시간 위험 감지 팝업
+   style.css 맨 아래에 추가
+================================ */
+.danger-modal[hidden] {
+    display: none !important;
+}
+
+.danger-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+}
+
+.danger-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(7, 15, 25, 0.76);
+    backdrop-filter: blur(3px);
+}
+
+.danger-modal-panel {
+    position: relative;
+    width: min(100%, 460px);
+    padding: 28px;
+    background: #ffffff;
+    border: 1px solid #fecaca;
+    border-top: 5px solid #dc2626;
+    border-radius: 10px;
+    box-shadow: 0 22px 70px rgba(0, 0, 0, 0.32);
+    color: #17212b;
+    animation: dangerModalIn 180ms ease-out;
+}
+
+.danger-modal-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.danger-alert-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #dc2626;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 20px;
+}
+
+.danger-alert-label {
+    color: #991b1b;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.danger-alert-level {
+    margin-left: auto;
+    padding: 5px 9px;
+    border-radius: 4px;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.danger-modal-panel h2 {
+    margin: 0 0 9px;
+    color: #b91c1c;
+    font-size: 25px;
+}
+
+.danger-alert-description {
+    margin: 0 0 20px;
+    color: #596574;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.danger-worker-list {
+    display: grid;
+    gap: 10px;
+    max-height: 240px;
+    overflow-y: auto;
+    margin-bottom: 22px;
+}
+
+.danger-worker-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 12px;
+    padding: 13px 14px;
+    border: 1px solid #fecaca;
+    border-left: 4px solid #dc2626;
+    border-radius: 6px;
+    background: #fff7f7;
+    color: #4b5563;
+    font-size: 13px;
+}
+
+.danger-worker-title {
+    grid-column: 1 / -1;
+    color: #991b1b;
+    font-size: 15px;
+}
+
+.danger-alert-confirm {
+    width: 100%;
+    min-height: 44px;
+    border: 0;
+    border-radius: 6px;
+    background: #b91c1c;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.danger-alert-confirm:hover {
+    background: #991b1b;
+}
+
+.danger-alert-confirm:focus-visible {
+    outline: 3px solid #fca5a5;
+    outline-offset: 3px;
+}
+
+@keyframes dangerModalIn {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 520px) {
+    .danger-modal-panel { padding: 22px 18px; }
+    .danger-modal-panel h2 { font-size: 21px; }
+    .danger-worker-card { grid-template-columns: 1fr; }
+}
