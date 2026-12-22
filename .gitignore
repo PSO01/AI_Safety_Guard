@@ -1,0 +1,8 @@
+# 3단 Git Agent 기본 제외 목록
+*_bak_*
+.env
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+.DS_Store
+Thumbs.db
