@@ -1,0 +1,10 @@
+path: ./evaluation
+
+train: images/val
+val: images/val
+
+nc: 1
+
+names:
+  0: person
+
